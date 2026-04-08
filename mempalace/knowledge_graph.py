@@ -137,6 +137,16 @@ class KnowledgeGraph:
         conn.execute("INSERT OR IGNORE INTO entities (id, name) VALUES (?, ?)", (sub_id, subject))
         conn.execute("INSERT OR IGNORE INTO entities (id, name) VALUES (?, ?)", (obj_id, obj))
 
+        from .fact_checker import ContradictionDetector
+        checker = ContradictionDetector(self)
+        is_contra, reason = checker.check_contradiction(subject, predicate, obj, valid_from)
+        if is_contra:
+            # Handle contradiction: we can raise an exception, or maybe log a warning
+            # The readme says "When enabled it catches things like Output: 🔴 AUTH-MIGRATION: attribution conflict"
+            # For this implementation, we will log a warning and still allow it (or raise depending on strict mode).
+            # To be non-destructive, let's print a warning symbol.
+            print(f"🔴 {subject.upper()}: {reason}")
+
         # Check for existing identical triple
         existing = conn.execute(
             "SELECT id FROM triples WHERE subject=? AND predicate=? AND object=? AND valid_to IS NULL",

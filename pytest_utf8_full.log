@@ -1,0 +1,443 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.6.0
+rootdir: D:\code\mempalace
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collected 101 items
+
+tests\test_config.py ....                                                [  3%]
+tests\test_convo_miner.py F                                              [  4%]
+tests\test_dialect.py ..................                                 [ 22%]
+tests\test_knowledge_graph.py .....................                      [ 43%]
+tests\test_mcp_server.py ............................                    [ 71%]
+tests\test_miner.py F...........                                         [ 83%]
+tests\test_normalize.py ...                                              [ 86%]
+tests\test_searcher.py .......                                           [ 93%]
+tests\test_split_mega_files.py .....                                     [ 98%]
+tests\test_version_consistency.py ..                                     [100%]
+
+================================== FAILURES ===================================
+______________________________ test_convo_mining ______________________________
+
+    def test_convo_mining():
+        tmpdir = tempfile.mkdtemp()
+        with open(os.path.join(tmpdir, "chat.txt"), "w") as f:
+            f.write(
+                "> What is memory?\nMemory is persistence.\n\n> Why does it matter?\nIt enables continuity.\n\n> How do we build it?\nWith structured storage.\n"
+            )
+    
+        palace_path = os.path.join(tmpdir, "palace")
+        mine_convos(tmpdir, palace_path, wing="test_convos")
+    
+        client = chromadb.PersistentClient(path=palace_path)
+        col = client.get_collection("mempalace_drawers")
+        assert col.count() >= 2
+    
+        # Verify search works
+        results = col.query(query_texts=["memory persistence"], n_results=1)
+        assert len(results["documents"][0]) > 0
+    
+>       shutil.rmtree(tmpdir)
+
+tests\test_convo_miner.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Program Files\Python311\Lib\shutil.py:787: in rmtree
+    return _rmtree_unsafe(path, onerror)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python311\Lib\shutil.py:629: in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+C:\Program Files\Python311\Lib\shutil.py:629: in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+C:\Program Files\Python311\Lib\shutil.py:634: in _rmtree_unsafe
+    onerror(os.unlink, fullname, sys.exc_info())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = 'C:\\Users\\ppnh1\\AppData\\Local\\Temp\\tmp6quxvuvc\\palace\\b25808e2-33ee-4d9d-8203-875c69ffa154'
+onerror = <function rmtree.<locals>.onerror at 0x0000018A8CA565C0>
+
+    def _rmtree_unsafe(path, onerror):
+        try:
+            with os.scandir(path) as scandir_it:
+                entries = list(scandir_it)
+        except OSError:
+            onerror(os.scandir, path, sys.exc_info())
+            entries = []
+        for entry in entries:
+            fullname = entry.path
+            if _rmtree_isdir(entry):
+                try:
+                    if entry.is_symlink():
+                        # This can only happen if someone replaces
+                        # a directory with a symlink after the call to
+                        # os.scandir or entry.is_dir above.
+                        raise OSError("Cannot call rmtree on a symbolic link")
+                except OSError:
+                    onerror(os.path.islink, fullname, sys.exc_info())
+                    continue
+                _rmtree_unsafe(fullname, onerror)
+            else:
+                try:
+>                   os.unlink(fullname)
+E                   PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\ppnh1\\AppData\\Local\\Temp\\tmp6quxvuvc\\palace\\b25808e2-33ee-4d9d-8203-875c69ffa154\\data_level0.bin'
+
+C:\Program Files\Python311\Lib\shutil.py:632: PermissionError
+---------------------------- Captured stdout call -----------------------------
+
+=======================================================
+  MemPalace Mine — Conversations
+=======================================================
+  Wing:    test_convos
+  Source:  C:\Users\ppnh1\AppData\Local\Temp\tmp6quxvuvc
+  Files:   1
+  Palace:  C:\Users\ppnh1\AppData\Local\Temp\tmp6quxvuvc\palace
+-------------------------------------------------------
+
+  ✓ [   1/1] chat.txt                                           +3
+
+=======================================================
+  Done.
+  Files processed: 1
+  Files skipped (already filed): 0
+  Drawers filed: 3
+
+  By room:
+    architecture         1 files
+
+  Next: mempalace search "what you're looking for"
+=======================================================
+
+---------------------------- Captured stderr call -----------------------------
+
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   0%|          | 0.00/79.3M [00:00<?, ?iB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   0%|          | 17.0k/79.3M [00:00<19:17, 71.8kiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   0%|          | 68.0k/79.3M [00:00<08:51, 156kiB/s] 
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   0%|          | 170k/79.3M [00:00<04:55, 281kiB/s] 
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   0%|          | 374k/79.3M [00:00<02:43, 505kiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   1%|          | 782k/79.3M [00:01<01:27, 938kiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   2%|▏         | 1.29M/79.3M [00:01<01:07, 1.21MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   3%|▎         | 2.29M/79.3M [00:01<00:38, 2.10MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   4%|▎         | 2.89M/79.3M [00:02<00:40, 1.98MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   4%|▍         | 3.21M/79.3M [00:02<00:43, 1.83MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   5%|▌         | 4.07M/79.3M [00:02<00:33, 2.33MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   6%|▌         | 4.70M/79.3M [00:02<00:32, 2.41MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   7%|▋         | 5.35M/79.3M [00:03<00:30, 2.51MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   7%|▋         | 5.75M/79.3M [00:03<00:28, 2.73MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   8%|▊         | 6.03M/79.3M [00:03<00:29, 2.58MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   8%|▊         | 6.29M/79.3M [00:03<00:30, 2.51MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   8%|▊         | 6.71M/79.3M [00:03<00:27, 2.77MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   9%|▉         | 6.99M/79.3M [00:03<00:30, 2.50MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:   9%|▉         | 7.48M/79.3M [00:03<00:25, 2.92MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  10%|▉         | 7.77M/79.3M [00:04<00:29, 2.56MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  10%|█         | 8.31M/79.3M [00:04<00:23, 3.21MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  11%|█         | 8.64M/79.3M [00:04<00:27, 2.68MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  11%|█▏        | 9.12M/79.3M [00:04<00:31, 2.37MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  12%|█▏        | 9.87M/79.3M [00:04<00:28, 2.52MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  13%|█▎        | 10.6M/79.3M [00:05<00:25, 2.77MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  14%|█▍        | 11.1M/79.3M [00:05<00:22, 3.11MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  14%|█▍        | 11.4M/79.3M [00:05<00:26, 2.73MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  15%|█▍        | 11.8M/79.3M [00:05<00:24, 2.89MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  15%|█▌        | 12.2M/79.3M [00:05<00:23, 3.01MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  16%|█▌        | 12.5M/79.3M [00:05<00:25, 2.72MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  16%|█▋        | 13.0M/79.3M [00:05<00:21, 3.27MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  17%|█▋        | 13.4M/79.3M [00:06<00:25, 2.69MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  18%|█▊        | 13.9M/79.3M [00:06<00:28, 2.42MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  19%|█▊        | 14.7M/79.3M [00:06<00:26, 2.57MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  20%|█▉        | 15.5M/79.3M [00:07<00:23, 2.79MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  20%|██        | 16.0M/79.3M [00:07<00:31, 2.12MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  21%|██▏       | 16.9M/79.3M [00:07<00:24, 2.71MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  22%|██▏       | 17.5M/79.3M [00:07<00:24, 2.64MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  23%|██▎       | 18.0M/79.3M [00:07<00:22, 2.91MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  23%|██▎       | 18.3M/79.3M [00:08<00:26, 2.40MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  24%|██▎       | 18.7M/79.3M [00:08<00:24, 2.60MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  24%|██▍       | 19.0M/79.3M [00:08<00:26, 2.41MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  24%|██▍       | 19.4M/79.3M [00:08<00:23, 2.65MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  25%|██▍       | 19.7M/79.3M [00:08<00:26, 2.34MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  25%|██▌       | 19.9M/79.3M [00:09<00:35, 1.74MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  26%|██▌       | 20.6M/79.3M [00:09<00:23, 2.67MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  26%|██▋       | 21.0M/79.3M [00:09<00:23, 2.55MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  27%|██▋       | 21.2M/79.3M [00:09<00:29, 2.04MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  27%|██▋       | 21.6M/79.3M [00:09<00:31, 1.94MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  28%|██▊       | 22.0M/79.3M [00:09<00:26, 2.31MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  28%|██▊       | 22.3M/79.3M [00:10<00:30, 1.95MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  28%|██▊       | 22.5M/79.3M [00:10<00:30, 1.93MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  29%|██▊       | 22.7M/79.3M [00:10<00:31, 1.89MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  29%|██▉       | 23.0M/79.3M [00:10<00:29, 2.00MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  29%|██▉       | 23.2M/79.3M [00:10<00:31, 1.87MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  30%|██▉       | 23.5M/79.3M [00:10<00:27, 2.13MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  30%|██▉       | 23.8M/79.3M [00:11<00:33, 1.72MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  30%|███       | 23.9M/79.3M [00:11<00:46, 1.24MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  31%|███       | 24.5M/79.3M [00:11<00:28, 2.04MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  31%|███       | 24.8M/79.3M [00:11<00:29, 1.94MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  32%|███▏      | 25.0M/79.3M [00:11<00:36, 1.54MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  32%|███▏      | 25.3M/79.3M [00:12<00:40, 1.40MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  32%|███▏      | 25.7M/79.3M [00:12<00:39, 1.43MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  33%|███▎      | 26.1M/79.3M [00:12<00:37, 1.48MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  33%|███▎      | 26.5M/79.3M [00:12<00:36, 1.51MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  34%|███▍      | 26.9M/79.3M [00:13<00:30, 1.78MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  34%|███▍      | 27.1M/79.3M [00:13<00:32, 1.68MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  34%|███▍      | 27.3M/79.3M [00:13<00:34, 1.58MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  35%|███▍      | 27.7M/79.3M [00:13<00:29, 1.85MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  35%|███▌      | 27.8M/79.3M [00:13<00:35, 1.51MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  36%|███▌      | 28.2M/79.3M [00:13<00:31, 1.73MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  36%|███▌      | 28.4M/79.3M [00:14<00:31, 1.68MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  36%|███▌      | 28.6M/79.3M [00:14<00:30, 1.73MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  36%|███▋      | 28.8M/79.3M [00:14<00:31, 1.70MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  37%|███▋      | 29.0M/79.3M [00:14<00:27, 1.90MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  37%|███▋      | 29.2M/79.3M [00:14<00:32, 1.63MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  37%|███▋      | 29.5M/79.3M [00:14<00:27, 1.89MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  37%|███▋      | 29.7M/79.3M [00:14<00:31, 1.64MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  38%|███▊      | 30.0M/79.3M [00:15<00:31, 1.66MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  38%|███▊      | 30.2M/79.3M [00:15<00:28, 1.83MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  38%|███▊      | 30.4M/79.3M [00:15<00:29, 1.73MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  39%|███▊      | 30.6M/79.3M [00:15<00:29, 1.71MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  39%|███▉      | 30.8M/79.3M [00:15<00:28, 1.81MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  39%|███▉      | 31.0M/79.3M [00:15<00:29, 1.72MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  39%|███▉      | 31.3M/79.3M [00:15<00:26, 1.87MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  40%|███▉      | 31.5M/79.3M [00:15<00:29, 1.68MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  40%|███▉      | 31.7M/79.3M [00:16<00:26, 1.90MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  40%|████      | 31.9M/79.3M [00:16<00:29, 1.68MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  41%|████      | 32.2M/79.3M [00:16<00:25, 1.95MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  41%|████      | 32.4M/79.3M [00:16<00:27, 1.77MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  41%|████      | 32.7M/79.3M [00:16<00:30, 1.60MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  42%|████▏     | 33.1M/79.3M [00:16<00:23, 2.08MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  42%|████▏     | 33.3M/79.3M [00:16<00:27, 1.78MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  42%|████▏     | 33.6M/79.3M [00:17<00:28, 1.70MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  43%|████▎     | 33.9M/79.3M [00:17<00:22, 2.11MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  43%|████▎     | 34.2M/79.3M [00:17<00:25, 1.82MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  43%|████▎     | 34.4M/79.3M [00:17<00:27, 1.70MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  44%|████▍     | 34.8M/79.3M [00:17<00:21, 2.13MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  44%|████▍     | 35.1M/79.3M [00:17<00:25, 1.79MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  45%|████▍     | 35.3M/79.3M [00:18<00:26, 1.75MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  45%|████▍     | 35.5M/79.3M [00:18<00:24, 1.85MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  45%|████▌     | 35.8M/79.3M [00:18<00:25, 1.81MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  45%|████▌     | 36.0M/79.3M [00:18<00:24, 1.87MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  46%|████▌     | 36.2M/79.3M [00:18<00:25, 1.80MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  46%|████▌     | 36.4M/79.3M [00:18<00:23, 1.91MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  46%|████▌     | 36.7M/79.3M [00:18<00:24, 1.86MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  46%|████▋     | 36.9M/79.3M [00:18<00:23, 1.93MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  47%|████▋     | 37.1M/79.3M [00:19<00:23, 1.86MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  47%|████▋     | 37.3M/79.3M [00:19<00:22, 1.92MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  47%|████▋     | 37.5M/79.3M [00:19<00:23, 1.89MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  48%|████▊     | 37.8M/79.3M [00:19<00:22, 1.94MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  48%|████▊     | 38.0M/79.3M [00:19<00:22, 1.90MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  48%|████▊     | 38.2M/79.3M [00:19<00:22, 1.95MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  48%|████▊     | 38.4M/79.3M [00:19<00:22, 1.91MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  49%|████▊     | 38.7M/79.3M [00:19<00:21, 1.96MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  49%|████▉     | 38.9M/79.3M [00:20<00:22, 1.91MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  49%|████▉     | 39.1M/79.3M [00:20<00:21, 1.98MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  50%|████▉     | 39.4M/79.3M [00:20<00:21, 1.93MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  50%|████▉     | 39.6M/79.3M [00:20<00:20, 2.01MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  50%|█████     | 39.8M/79.3M [00:20<00:20, 1.98MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  50%|█████     | 40.1M/79.3M [00:20<00:20, 2.04MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  51%|█████     | 40.3M/79.3M [00:20<00:20, 1.95MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  51%|█████     | 40.5M/79.3M [00:20<00:19, 2.04MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  51%|█████▏    | 40.8M/79.3M [00:21<00:19, 2.02MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  52%|█████▏    | 41.0M/79.3M [00:21<00:19, 2.09MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  52%|█████▏    | 41.3M/79.3M [00:21<00:20, 1.98MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  52%|█████▏    | 41.5M/79.3M [00:21<00:19, 2.07MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  53%|█████▎    | 41.8M/79.3M [00:21<00:19, 2.06MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  53%|█████▎    | 42.0M/79.3M [00:21<00:18, 2.07MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  53%|█████▎    | 42.3M/79.3M [00:21<00:18, 2.08MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  54%|█████▎    | 42.5M/79.3M [00:21<00:18, 2.07MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  54%|█████▍    | 42.8M/79.3M [00:22<00:17, 2.16MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  54%|█████▍    | 43.0M/79.3M [00:22<00:17, 2.16MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  55%|█████▍    | 43.3M/79.3M [00:22<00:16, 2.35MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  55%|█████▍    | 43.5M/79.3M [00:22<00:17, 2.17MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  55%|█████▌    | 43.8M/79.3M [00:22<00:16, 2.30MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  55%|█████▌    | 44.0M/79.3M [00:22<00:17, 2.14MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  56%|█████▌    | 44.2M/79.3M [00:22<00:16, 2.23MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  56%|█████▌    | 44.5M/79.3M [00:22<00:16, 2.20MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  56%|█████▋    | 44.7M/79.3M [00:22<00:15, 2.33MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  57%|█████▋    | 45.0M/79.3M [00:23<00:15, 2.28MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  57%|█████▋    | 45.2M/79.3M [00:23<00:16, 2.23MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  57%|█████▋    | 45.5M/79.3M [00:23<00:13, 2.56MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  58%|█████▊    | 45.8M/79.3M [00:23<00:14, 2.45MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  58%|█████▊    | 46.1M/79.3M [00:23<00:13, 2.67MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  58%|█████▊    | 46.3M/79.3M [00:23<00:14, 2.46MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  59%|█████▉    | 46.6M/79.3M [00:23<00:14, 2.44MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  59%|█████▉    | 46.9M/79.3M [00:23<00:14, 2.37MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  59%|█████▉    | 47.2M/79.3M [00:23<00:12, 2.66MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  60%|█████▉    | 47.5M/79.3M [00:24<00:13, 2.54MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  60%|██████    | 47.7M/79.3M [00:24<00:13, 2.51MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  61%|██████    | 48.0M/79.3M [00:24<00:12, 2.62MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  61%|██████    | 48.4M/79.3M [00:24<00:12, 2.67MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  61%|██████▏   | 48.7M/79.3M [00:24<00:10, 2.94MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  62%|██████▏   | 49.0M/79.3M [00:24<00:11, 2.86MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  62%|██████▏   | 49.3M/79.3M [00:24<00:11, 2.73MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  62%|██████▏   | 49.6M/79.3M [00:24<00:11, 2.80MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  63%|██████▎   | 50.0M/79.3M [00:24<00:10, 3.07MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  63%|██████▎   | 50.3M/79.3M [00:25<00:09, 3.07MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  64%|██████▎   | 50.6M/79.3M [00:25<00:09, 3.06MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  64%|██████▍   | 50.9M/79.3M [00:25<00:09, 3.08MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  65%|██████▍   | 51.2M/79.3M [00:25<00:09, 3.12MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  65%|██████▍   | 51.5M/79.3M [00:25<00:09, 2.96MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  65%|██████▌   | 51.9M/79.3M [00:25<00:08, 3.27MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  66%|██████▌   | 52.3M/79.3M [00:25<00:08, 3.37MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  66%|██████▋   | 52.6M/79.3M [00:25<00:08, 3.43MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  67%|██████▋   | 53.0M/79.3M [00:25<00:08, 3.29MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  67%|██████▋   | 53.3M/79.3M [00:26<00:08, 3.37MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  68%|██████▊   | 53.7M/79.3M [00:26<00:07, 3.55MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  68%|██████▊   | 54.1M/79.3M [00:26<00:07, 3.35MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  69%|██████▉   | 54.5M/79.3M [00:26<00:06, 3.78MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  69%|██████▉   | 54.9M/79.3M [00:26<00:06, 3.71MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  70%|██████▉   | 55.4M/79.3M [00:26<00:06, 3.98MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  70%|███████   | 55.8M/79.3M [00:26<00:06, 3.75MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  71%|███████   | 56.1M/79.3M [00:26<00:06, 3.74MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  71%|███████▏  | 56.6M/79.3M [00:26<00:05, 4.06MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  72%|███████▏  | 57.0M/79.3M [00:27<00:06, 3.76MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  73%|███████▎  | 57.7M/79.3M [00:27<00:05, 4.27MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  73%|███████▎  | 58.1M/79.3M [00:27<00:05, 3.97MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  74%|███████▍  | 58.6M/79.3M [00:27<00:04, 4.49MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  74%|███████▍  | 59.1M/79.3M [00:27<00:05, 4.20MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  75%|███████▌  | 59.6M/79.3M [00:27<00:04, 4.62MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  76%|███████▌  | 60.1M/79.3M [00:27<00:04, 4.60MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  76%|███████▋  | 60.5M/79.3M [00:27<00:04, 4.14MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  77%|███████▋  | 61.3M/79.3M [00:27<00:03, 4.83MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  78%|███████▊  | 61.7M/79.3M [00:28<00:04, 4.21MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  79%|███████▉  | 62.5M/79.3M [00:28<00:03, 5.00MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  79%|███████▉  | 63.0M/79.3M [00:28<00:03, 4.36MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  80%|████████  | 63.8M/79.3M [00:28<00:03, 5.35MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  81%|████████  | 64.4M/79.3M [00:28<00:03, 4.35MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  82%|████████▏ | 65.3M/79.3M [00:28<00:02, 5.60MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  83%|████████▎ | 65.9M/79.3M [00:29<00:03, 4.42MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  84%|████████▍ | 67.0M/79.3M [00:29<00:02, 5.75MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  85%|████████▌ | 67.6M/79.3M [00:29<00:02, 4.70MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  86%|████████▋ | 68.6M/79.3M [00:29<00:01, 5.72MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  87%|████████▋ | 69.3M/79.3M [00:30<00:03, 3.00MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  90%|█████████ | 71.6M/79.3M [00:30<00:01, 5.90MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  92%|█████████▏| 72.6M/79.3M [00:30<00:01, 3.72MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  93%|█████████▎| 73.9M/79.3M [00:30<00:01, 4.17MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  94%|█████████▍| 74.7M/79.3M [00:31<00:01, 4.02MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  95%|█████████▍| 75.3M/79.3M [00:31<00:01, 4.17MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  96%|█████████▌| 75.8M/79.3M [00:31<00:01, 3.49MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  96%|█████████▋| 76.5M/79.3M [00:31<00:00, 3.70MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  97%|█████████▋| 76.9M/79.3M [00:31<00:00, 3.47MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  98%|█████████▊| 77.4M/79.3M [00:32<00:00, 2.96MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz:  99%|█████████▊| 78.3M/79.3M [00:32<00:00, 3.11MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz: 100%|█████████▉| 79.1M/79.3M [00:32<00:00, 4.02MiB/s]
+C:\Users\ppnh1\AppData\Local\Temp\mempalace_session_xifffkj5\.cache\chroma\onnx_models\all-MiniLM-L6-v2\onnx.tar.gz: 100%|██████████| 79.3M/79.3M [00:32<00:00, 2.55MiB/s]
+------------------------------ Captured log call ------------------------------
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event ClientStartEvent: capture() takes 1 positional argument but 3 were given
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event ClientCreateCollectionEvent: capture() takes 1 positional argument but 3 were given
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event CollectionGetEvent: capture() takes 1 positional argument but 3 were given
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event CollectionAddEvent: capture() takes 1 positional argument but 3 were given
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event ClientStartEvent: capture() takes 1 positional argument but 3 were given
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event CollectionQueryEvent: capture() takes 1 positional argument but 3 were given
+_____________________________ test_project_mining _____________________________
+
+    def test_project_mining():
+        tmpdir = tempfile.mkdtemp()
+        try:
+            project_root = Path(tmpdir).resolve()
+            os.makedirs(project_root / "backend")
+    
+            write_file(
+                project_root / "backend" / "app.py", "def main():\n    print('hello world')\n" * 20
+            )
+            with open(project_root / "mempalace.yaml", "w") as f:
+                yaml.dump(
+                    {
+                        "wing": "test_project",
+                        "rooms": [
+                            {"name": "backend", "description": "Backend code"},
+                            {"name": "general", "description": "General"},
+                        ],
+                    },
+                    f,
+                )
+    
+            palace_path = project_root / "palace"
+            mine(str(project_root), str(palace_path))
+    
+            client = chromadb.PersistentClient(path=str(palace_path))
+            col = client.get_collection("mempalace_drawers")
+            assert col.count() > 0
+        finally:
+>           shutil.rmtree(tmpdir)
+
+tests\test_miner.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Program Files\Python311\Lib\shutil.py:787: in rmtree
+    return _rmtree_unsafe(path, onerror)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python311\Lib\shutil.py:629: in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+C:\Program Files\Python311\Lib\shutil.py:629: in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+C:\Program Files\Python311\Lib\shutil.py:634: in _rmtree_unsafe
+    onerror(os.unlink, fullname, sys.exc_info())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = 'C:\\Users\\ppnh1\\AppData\\Local\\Temp\\tmpnnw5n3qe\\palace\\40166a0d-a776-4850-aeee-aaf7f144fce8'
+onerror = <function rmtree.<locals>.onerror at 0x0000018A981EB920>
+
+    def _rmtree_unsafe(path, onerror):
+        try:
+            with os.scandir(path) as scandir_it:
+                entries = list(scandir_it)
+        except OSError:
+            onerror(os.scandir, path, sys.exc_info())
+            entries = []
+        for entry in entries:
+            fullname = entry.path
+            if _rmtree_isdir(entry):
+                try:
+                    if entry.is_symlink():
+                        # This can only happen if someone replaces
+                        # a directory with a symlink after the call to
+                        # os.scandir or entry.is_dir above.
+                        raise OSError("Cannot call rmtree on a symbolic link")
+                except OSError:
+                    onerror(os.path.islink, fullname, sys.exc_info())
+                    continue
+                _rmtree_unsafe(fullname, onerror)
+            else:
+                try:
+>                   os.unlink(fullname)
+E                   PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\ppnh1\\AppData\\Local\\Temp\\tmpnnw5n3qe\\palace\\40166a0d-a776-4850-aeee-aaf7f144fce8\\data_level0.bin'
+
+C:\Program Files\Python311\Lib\shutil.py:632: PermissionError
+---------------------------- Captured stdout call -----------------------------
+
+=======================================================
+  MemPalace Mine
+=======================================================
+  Wing:    test_project
+  Rooms:   backend, general
+  Files:   1
+  Palace:  C:\Users\ppnh1\AppData\Local\Temp\tmpnnw5n3qe\palace
+───────────────────────────────────────────────────────
+
+  ✓ [   1/1] app.py                                             +1
+
+=======================================================
+  Done.
+  Files processed: 1
+  Files skipped (already filed): 0
+  Drawers filed: 1
+
+  By room:
+    backend              1 files
+
+  Next: mempalace search "what you're looking for"
+=======================================================
+
+------------------------------ Captured log call ------------------------------
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event ClientStartEvent: capture() takes 1 positional argument but 3 were given
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event ClientCreateCollectionEvent: capture() takes 1 positional argument but 3 were given
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event CollectionGetEvent: capture() takes 1 positional argument but 3 were given
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event CollectionAddEvent: capture() takes 1 positional argument but 3 were given
+ERROR    chromadb.telemetry.product.posthog:posthog.py:61 Failed to send telemetry event ClientStartEvent: capture() takes 1 positional argument but 3 were given
+============================== warnings summary ===============================
+tests/test_convo_miner.py: 15 warnings
+tests/test_mcp_server.py: 191 warnings
+tests/test_miner.py: 7 warnings
+tests/test_searcher.py: 90 warnings
+  D:\code\mempalace\venv\Lib\site-packages\chromadb\types.py:144: PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0.
+    return self.model_fields  # pydantic 2.x
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_convo_miner.py::test_convo_mining - PermissionError: [WinEr...
+FAILED tests/test_miner.py::test_project_mining - PermissionError: [WinError ...
+============ 2 failed, 99 passed, 303 warnings in 63.37s (0:01:03) ============

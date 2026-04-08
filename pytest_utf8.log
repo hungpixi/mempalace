@@ -1,0 +1,8 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.6.0
+rootdir: D:\code\mempalace
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collected 101 items
+
+tests\test_config.py ....                                                [  3%]
